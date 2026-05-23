@@ -27,35 +27,41 @@ runs as a local subprocess — no network required, no API keys, no cloud servic
 
 ## Installation
 
-**1. Install the MCP SDK**
+**1. Create a virtual environment and install the MCP SDK**
 
-```bash
-pip install mcp
-```
-
-Or, if you use a virtual environment (recommended):
+Using a venv gives the server a self-contained, stable Python environment that
+works the same regardless of which app or terminal launches Claude Code.
 
 ```bash
 cd "path/to/Unity Console Log Reader"
-python -m venv .venv
-source .venv/bin/activate        # macOS / Linux
-# .venv\Scripts\activate         # Windows
-pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt        # macOS / Linux
+# .venv\Scripts\pip install -r requirements.txt  # Windows
 ```
 
-**2. Register the server with Claude Code**
+**2. Register the server globally with Claude Code**
 
-Run this command from anywhere — replace the path with wherever you saved
-`server.py`:
+The `--scope user` flag writes the registration to your global Claude config
+(`~/.claude.json`) so it is available in *every* Claude Code surface — the
+desktop app, any terminal, VS Code's integrated terminal — without needing to
+re-register per project. Claude Code handles starting and stopping the server
+automatically; you never run it manually.
 
+Use **absolute paths** for both the Python binary and the server script so the
+registration works regardless of which directory Claude Code is opened from.
+
+macOS / Linux:
 ```bash
-claude mcp add unity-logs -- python "/path/to/Unity Console Log Reader/server.py"
+claude mcp add --scope user unity-logs -- \
+  "/absolute/path/to/Unity Console Log Reader/.venv/bin/python" \
+  "/absolute/path/to/Unity Console Log Reader/server.py"
 ```
 
-If you used a virtual environment, point at that Python binary instead:
-
+Windows:
 ```bash
-claude mcp add unity-logs -- "/path/to/Unity Console Log Reader/.venv/bin/python" "/path/to/Unity Console Log Reader/server.py"
+claude mcp add --scope user unity-logs -- ^
+  "C:\absolute\path\to\Unity Console Log Reader\.venv\Scripts\python.exe" ^
+  "C:\absolute\path\to\Unity Console Log Reader\server.py"
 ```
 
 **3. Verify it registered**
@@ -64,7 +70,8 @@ claude mcp add unity-logs -- "/path/to/Unity Console Log Reader/.venv/bin/python
 claude mcp list
 ```
 
-You should see `unity-logs` in the list with a ✓ next to it.
+You should see `unity-logs` in the list with a ✓ next to it. If you see ✗,
+run the command above again — the most common cause is a typo in one of the paths.
 
 ---
 
